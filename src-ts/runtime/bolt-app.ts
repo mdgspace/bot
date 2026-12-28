@@ -11,7 +11,9 @@ import type { Logger } from "./types";
 
 export interface BoltConfig {
   token: string;
-  signingSecret: string;
+  signingSecret?: string;
+  // Set to receive events over Socket Mode instead of HTTP.
+  appToken?: string;
   name: string;
   alias?: string;
   version: string;
@@ -20,12 +22,14 @@ export interface BoltConfig {
 
 export function boltConfiguration(env: NodeJS.ProcessEnv, version: string): BoltConfig {
   if (!env.SLACK_BOT_TOKEN?.trim()) throw new Error("SLACK_BOT_TOKEN is required");
-  if (!env.SLACK_SIGNING_SECRET?.trim()) throw new Error("SLACK_SIGNING_SECRET is required");
+  const appToken = env.SLACK_APP_TOKEN?.trim() || undefined;
+  if (!appToken && !env.SLACK_SIGNING_SECRET?.trim()) throw new Error("SLACK_SIGNING_SECRET is required unless SLACK_APP_TOKEN enables Socket Mode");
   const port = Number(env.PORT ?? "8080");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be an integer between 1 and 65535");
   return {
     token: env.SLACK_BOT_TOKEN,
-    signingSecret: env.SLACK_SIGNING_SECRET,
+    signingSecret: env.SLACK_SIGNING_SECRET || undefined,
+    appToken,
     name: env.BOT_NAME || env.HUBOT_NAME || "bot",
     alias: env.BOT_ALIAS || env.HUBOT_ALIAS || undefined,
     version,
@@ -47,9 +51,12 @@ export interface BoltBotOptions {
 /** Builds the app without network activity. Only initialize()/start() connect. */
 export function createBoltBot(options: BoltBotOptions) {
   const { config } = options;
+  const socketMode = !!config.appToken;
   let ready = false;
   const httpApp = express();
   httpApp.use("/slack/events", (_req, res, next) => {
+    // In Socket Mode this receiver serves only custom routes, not Slack events.
+    if (socketMode) { res.sendStatus(404); return; }
     // Let Slack retry while Redis reconnects, rather than acknowledging events
     // that cannot be checked for duplicate delivery.
     if (!ready || !storage.ready) { res.sendStatus(503); return; }
@@ -57,17 +64,18 @@ export function createBoltBot(options: BoltBotOptions) {
   });
   const receiver = new ExpressReceiver({
     app: httpApp,
-    signingSecret: config.signingSecret,
+    signingSecret: config.signingSecret ?? "",
     endpoints: "/slack/events",
-    signatureVerification: true,
+    signatureVerification: !socketMode,
     // Listeners only persist an inbox entry. Slow API calls and scripts run
     // in the worker after this write, outside Slack's acknowledgement deadline.
     processBeforeResponse: true,
   });
   let identity: SlackIdentity | undefined;
+  // shortcut: Bolt's Socket Mode acks events before listeners run, so an event
+  // whose inbox write fails is lost instead of retried; use HTTP mode if that matters.
   const app = new App({
-    receiver,
-    socketMode: false,
+    ...(socketMode ? { socketMode: true, appToken: config.appToken } : { receiver, socketMode: false }),
     convoStore: false,
     logLevel: LogLevel.INFO,
     // Custom authorization avoids an auth.test call in Bolt's constructor and
@@ -200,6 +208,7 @@ export function createBoltBot(options: BoltBotOptions) {
       if (stopping) throw new Error("Bot is stopping");
       serverStart = receiver.start(listen);
       const server = await serverStart;
+      if (socketMode) await app.start();
       listening = true;
       return server;
     } catch (error) {
@@ -217,7 +226,10 @@ export function createBoltBot(options: BoltBotOptions) {
         // Wait for initialization to settle before closing its storage socket.
         try { await initialization; } catch { return; }
         try {
-          if (serverStart) await serverStart.then(() => app.stop(), () => {});
+          if (serverStart) await serverStart.then(async () => {
+            if (socketMode) await receiver.stop();
+            await app.stop();
+          }, () => {});
           listening = false;
         } finally {
           // Keep the lease through the final brain save so a successor cannot

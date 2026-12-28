@@ -237,6 +237,19 @@ test("configuration requires HTTP credentials, retains port/name, and needs no a
   for (const port of ["0", "-1", "65536", "abc", "1.5"]) assert.throws(() => boltConfiguration({ ...env, PORT: port }, "test"), /PORT/);
 });
 
+test("SLACK_APP_TOKEN enables Socket Mode without a signing secret", async () => {
+  const socket = boltConfiguration({ SLACK_BOT_TOKEN: "test", SLACK_APP_TOKEN: "xapp-test" }, "test");
+  assert.equal(socket.appToken, "xapp-test");
+  assert.equal(socket.signingSecret, undefined);
+  assert.equal(boltConfiguration({ SLACK_BOT_TOKEN: "test", SLACK_SIGNING_SECRET: "secret" }, "test").appToken, undefined);
+  const service = setup({ config: { ...config, signingSecret: undefined, appToken: "xapp-test" } });
+  assert.equal(service.app.receiver.constructor.name, "SocketModeReceiver");
+  // The HTTP receiver still serves custom routes but never Slack events.
+  const server = await new Promise(resolve => { const s = service.receiver.app.listen(0, "127.0.0.1", () => resolve(s)); });
+  try { assert.equal((await request(server, "/slack/events", {})).status, 404); }
+  finally { server.close(); }
+});
+
 test("Redis URL paths remain key prefixes in database zero with legacy env precedence", () => {
   assert.deepEqual(redisConfiguration({}), { url: "redis://localhost:6379/0", storageKey: "hubot:storage" });
   const options = redisConfiguration({ REDIS_URL: "redis://fallback/other", REDISTOGO_URL: "redis://placeholder:password@cache:6379/4" });
