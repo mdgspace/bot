@@ -330,29 +330,29 @@ test("persisted dedupe claims survive an app restart", async () => {
   finally { await second.stop(); }
 });
 
-test("private channels, DMs, self, Slackbot, edits and deletions do not execute commands", async () => {
+test("DMs, group DMs, self, Slackbot, edits and deletions do not execute commands", async () => {
   const { bot, events, api, storage } = adapterSetup();
   let calls = 0; bot.hear(/.*/, () => calls++);
-  for (const change of [{ channel: "D1" }, { channel: "G1" }, { channel_type: "im" }, { channel_type: "mpim" }, { channel_type: "group" }, { user: "UBOT" }, { bot_id: "BBOT" }, { user: "USLACKBOT" }, { subtype: "message_changed" }, { subtype: "message_deleted" }, { subtype: "channel_join" }, { hidden: true }]) {
+  for (const change of [{ channel: "D1" }, { channel_type: "im" }, { channel_type: "mpim" }, { user: "UBOT" }, { bot_id: "BBOT" }, { user: "USLACKBOT" }, { subtype: "message_changed" }, { subtype: "message_deleted" }, { subtype: "channel_join" }, { hidden: true }]) {
     await events.receive("T1", event(change));
   }
   assert.equal(api.calls.length, 0);
   await events.receive("OTHER", event());
-  api.channelInfo = async id => ({ id, is_private: true, is_im: false });
+  api.channelInfo = async id => ({ id, is_private: true, is_im: false, is_mpim: true });
   await events.receive("T1", event());
   assert.equal(calls, 0); assert.equal(storage.claims.size, 0);
 });
 
-test("missing privacy metadata fails closed, and public-to-private changes bypass cache", async () => {
+test("missing privacy metadata fails closed, and private channels execute commands", async () => {
   const { bot, api, events, storage } = adapterSetup();
   let count = 0; bot.hear(/.*/, () => count++);
   await events.receive("T1", event());
   api.channelInfo = async id => ({ id, is_private: true, is_im: false });
-  await events.receive("T1", event({ ts: "124" }));
-  assert.equal(count, 1);
+  await events.receive("T1", event({ ts: "124", channel: "G1", channel_type: "group" }));
+  assert.equal(count, 2);
   api.channelInfo = async id => ({ id });
   await assert.rejects(events.receive("T1", event({ ts: "125" })), /privacy/);
-  assert.equal(storage.claims.size, 1);
+  assert.equal(storage.claims.size, 2);
 });
 
 test("preprocessing failures leave events unclaimed and do not poison later dispatch", async () => {

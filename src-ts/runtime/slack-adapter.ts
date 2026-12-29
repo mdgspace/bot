@@ -76,7 +76,7 @@ export class SlackDirectory {
 
   private async fetchChannel(id: string): Promise<SlackChannel> {
     const channel = await this.api.channelInfo(id);
-    // Fail closed: a partial response cannot authorize processing private text.
+    // Fail closed: a partial response cannot authorize processing DM text.
     if (typeof channel.is_private !== "boolean" || typeof channel.is_im !== "boolean") {
       throw new Error(`Slack channel privacy metadata is missing: ${id}`);
     }
@@ -201,15 +201,15 @@ export class SlackEvents {
     if (team !== this.identity.teamId || !["message", "app_mention"].includes(event.type)) return;
     if (!event.channel || !event.ts || event.hidden || event.user === "USLACKBOT" || event.user === this.identity.botUserId || event.bot_id === this.identity.botId) return;
     if (event.subtype && !["bot_message", "thread_broadcast", "me_message", "file_share"].includes(event.subtype)) return;
-    // Do not even look up users or normalize text in known private conversations.
-    if (["im", "mpim", "group"].includes(event.channel_type ?? "") || /^[DG]/.test(event.channel)) {
+    // Do not even look up users or normalize text in known direct messages.
+    if (["im", "mpim"].includes(event.channel_type ?? "") || /^D/.test(event.channel)) {
       this.directory.invalidateChannel(event.channel);
       return;
     }
-    // Signed message.channels payloads carry channel_type. Mentions without it
-    // must revalidate privacy, including public channels converted to private.
-    const channel = await this.directory.channel(event.channel, event.channel_type !== "channel");
-    if (channel.is_private || channel.is_im || channel.is_mpim) return;
+    // Signed message.channels and message.groups payloads carry channel_type.
+    // Mentions without it must rule out group DMs with a fresh lookup.
+    const channel = await this.directory.channel(event.channel, !event.channel_type);
+    if (channel.is_im || channel.is_mpim) return;
     let user: User;
     if (event.user) {
       if (event.user === this.identity.botUserId || event.user === "USLACKBOT") return;

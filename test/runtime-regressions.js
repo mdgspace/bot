@@ -421,7 +421,7 @@ test("existing ping and echo scripts execute through the local dispatcher unchan
   assert.deepEqual(sent.map(item => item.messages), [["PONG"], ["hello"], ["slack"]]);
 });
 
-test("existing privacy middleware blocks Slackbot, private-channel and DM messages", async () => {
+test("existing privacy middleware blocks Slackbot and DM messages only", async () => {
   const { bot } = botFor();
   require("../scripts/middleware")(bot);
   let calls = 0;
@@ -432,9 +432,9 @@ test("existing privacy middleware blocks Slackbot, private-channel and DM messag
   privateMessage.rawMessage = { channel: { is_private: true } };
   const dm = message("hello", "D1");
   dm.rawMessage = { channel: { is_im: true } };
-  for (const incoming of [slackbot, privateMessage, dm]) await bot.receive(incoming);
+  for (const incoming of [slackbot, dm]) await bot.receive(incoming);
   assert.equal(calls, 0);
-  await bot.receive(message("public"));
+  await bot.receive(privateMessage);
   assert.equal(calls, 1);
 });
 

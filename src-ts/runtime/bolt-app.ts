@@ -124,7 +124,7 @@ export function createBoltBot(options: BoltBotOptions) {
 
   const accept = async (eventId: string, event: Record<string, any>): Promise<void> => {
     if (!identity || !worker) throw new Error("Event worker is not ready");
-    if (["im", "mpim", "group"].includes(event.channel_type) || /^[DG]/.test(event.channel ?? "")) return;
+    if (["im", "mpim"].includes(event.channel_type) || /^D/.test(event.channel ?? "")) return;
     let timer: NodeJS.Timeout | undefined;
     try {
       await Promise.race([
