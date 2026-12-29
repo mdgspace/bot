@@ -451,6 +451,26 @@ test("seen retains restored history across loaded events and ignores PM users", 
   incoming.user = { id: "U3", name: "Private", pm: true };
   await bot.receive(incoming);
   assert.equal(brain.data.seen.private, undefined);
+  const hidden = message("hello", "G1");
+  hidden.user = { id: "U4", name: "Carol", room: "G1" };
+  hidden.channel = { id: "G1", is_private: true, is_im: false, is_mpim: false };
+  await bot.receive(hidden);
+  assert.equal(brain.data.seen.carol, undefined);
+});
+
+test("most-spoken-words ignores private channels", async t => {
+  t.mock.method(require("node-cron"), "schedule", () => ({ stop() {} }));
+  const { bot, brain } = botFor();
+  require("../scripts/most-spoken-words")(bot);
+  const user = brain.userForName("alice");
+  const before = user.msgcount ?? 0;
+  const hidden = message("secret roadmap words", "G1");
+  hidden.channel = { id: "G1", is_private: true, is_im: false, is_mpim: false };
+  await bot.receive(hidden);
+  assert.equal(user.msgcount ?? 0, before);
+  assert.equal(user.words?.secret, undefined);
+  await bot.receive(message("public roadmap words"));
+  assert.equal(user.msgcount, before + 1);
 });
 
 test("leaderboard scores only @mentions and keeps positive minus occurrence counts", async t => {

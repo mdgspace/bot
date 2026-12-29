@@ -45,6 +45,8 @@ function listOfUsersWithCount(robot: Robot): [string, number][] {
 
 export = (robot: Robot): void => {
   robot.hear(/^(.+)/i, (msg) => {
+    // Word lists and stats are shown publicly, so skip private channels.
+    if (msg.message.channel?.is_private) return;
     if (msg.match[0].toLowerCase().startsWith(robot.name.toLowerCase())) {
       return;
     }

@@ -209,7 +209,8 @@ export class SlackEvents {
     // Signed message.channels and message.groups payloads carry channel_type.
     // Mentions without it must rule out group DMs with a fresh lookup.
     const channel = await this.directory.channel(event.channel, !event.channel_type);
-    if (channel.is_im || channel.is_mpim) return;
+    // Fail closed: a private conversation is a group DM unless Slack says otherwise.
+    if (channel.is_im || channel.is_mpim || (channel.is_private && channel.is_mpim !== false)) return;
     let user: User;
     if (event.user) {
       if (event.user === this.identity.botUserId || event.user === "USLACKBOT") return;

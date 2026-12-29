@@ -353,6 +353,9 @@ test("DMs, group DMs, self, Slackbot, edits and deletions do not execute command
   await events.receive("OTHER", event());
   api.channelInfo = async id => ({ id, is_private: true, is_im: false, is_mpim: true });
   await events.receive("T1", event());
+  // A private conversation without is_mpim may be a group DM.
+  api.channelInfo = async id => ({ id, is_private: true, is_im: false });
+  await events.receive("T1", event({ ts: "999" }));
   assert.equal(calls, 0); assert.equal(storage.claims.size, 0);
 });
 
@@ -360,7 +363,7 @@ test("missing privacy metadata fails closed, and private channels execute comman
   const { bot, api, events, storage } = adapterSetup();
   let count = 0; bot.hear(/.*/, () => count++);
   await events.receive("T1", event());
-  api.channelInfo = async id => ({ id, is_private: true, is_im: false });
+  api.channelInfo = async id => ({ id, is_private: true, is_im: false, is_mpim: false });
   await events.receive("T1", event({ ts: "124", channel: "G1", channel_type: "group" }));
   assert.equal(count, 2);
   api.channelInfo = async id => ({ id });
