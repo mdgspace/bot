@@ -43,7 +43,8 @@ Install the app to the workspace and copy its bot token and signing secret. Then
 /invite @<new-app-bot-name>
 ```
 
-Installing an app does not automatically join its bot to channels. With the documented `message.channels` and `message.groups` events and `chat:write` scope, channel membership is required for the bot's normal event and posting flow. Socket Mode is not used, so `SLACK_APP_TOKEN` is not required.
+Installing an app does not automatically join its bot to channels. With the documented `message.channels` and `message.groups` events and `chat:write` scope, channel membership is required for the bot's normal event and posting flow. 
+Events arrive over HTTP at `/slack/events` by default. To use Socket Mode instead (no public endpoint needed), enable Socket Mode in the Slack app settings, create an app-level token with the `connections:write` scope, and set `SLACK_APP_TOKEN=xapp-...`; `SLACK_SIGNING_SECRET` is then optional. In Socket Mode, Slack events are acknowledged before they are written to the Redis inbox, so an event whose inbox write fails is not retried.
 
 ## Configuration
 
