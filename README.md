@@ -1,6 +1,6 @@
 # MDG Slack Bot
 
-The Mobile Development Group Slack bot runs on [Bolt for JavaScript](https://docs.slack.dev/tools/bolt-js/) using Slack's HTTP Events API. The command implementations and persistent memory layout are retained from the previous runtime, but Hubot and `hubot-slack` are not runtime dependencies.
+The Mobile Development Group Slack bot runs on [Bolt for JavaScript](https://docs.slack.dev/tools/bolt-js/) using Slack's HTTP Events API or Socket Mode. The command implementations and persistent memory layout are carried over from the previous bot.
 
 ## Requirements
 
@@ -61,9 +61,9 @@ BOT_ADMIN_IDS=U0123456789
 
 The `redis://localhost:6379` value above is suitable only when Redis is reachable on the bot process's own host. In a container, `localhost` refers to that container; use a Redis hostname reachable from the container instead.
 
-`HUBOT_NAME` and `HUBOT_ALIAS` remain accepted as compatibility fallbacks; new deployments should use `BOT_NAME` and `BOT_ALIAS`. Existing command-specific `HUBOT_*` variables remain unchanged because their script behavior is outside this framework migration.
+`BOT_NAME` sets the name the bot answers to and shows in help; `BOT_ALIAS` adds an optional second trigger. Command-specific settings use the `BOT_` prefix too, such as `BOT_YOUTUBE_API_KEY` and `BOT_GOOGLE_CSE_KEY`.
 
-The Redis URL selection order remains `REDISTOGO_URL`, `REDISCLOUD_URL`, `BOXEN_REDIS_URL`, then `REDIS_URL`. For compatibility with the existing brain, a URL path is treated as the key prefix in Redis database 0. For example, `redis://cache:6379/mdg` reads and writes `mdg:storage`. With no path, the key remains `hubot:storage`.
+The Redis URL selection order remains `REDISTOGO_URL`, `REDISCLOUD_URL`, `BOXEN_REDIS_URL`, then `REDIS_URL`. For compatibility with the existing brain, a URL path is treated as the key prefix in Redis database 0. For example, `redis://cache:6379/mdg` reads and writes `mdg:storage`. With no path, the key is `bot:storage`.
 
 ## Running locally
 
@@ -81,8 +81,6 @@ npm start
 ./bin/bot
 bin\bot.cmd
 ```
-
-The old `bin/hubot` and `bin/hubot.cmd` paths forward to these Bolt launchers for deployment compatibility. They do not load Hubot.
 
 For watch mode, use `npm run dev`. It connects to the configured Slack and Redis services; there is no shell adapter in Bolt.
 
@@ -111,7 +109,7 @@ The supplied Docker and Compose configuration assumes `PORT=8080` inside the con
 
 Production Compose does not provision Redis. Set `REDIS_URL` (or a higher-precedence provider variable) to a Redis host reachable **from the container**; `localhost` refers to the bot container, not the Docker host. Keep the existing Redis key prefix to preserve memory. Use Redis persistence and a non-evicting policy for the brain and inbox.
 
-Run **one active bot deployment** against a brain. During the Hubot-to-Bolt cutover, stop the old Hubot process before starting Bolt; the old runtime does not participate in the new lease. After cutover, a renewable Redis worker lease prevents two Bolt instances from processing the same brain: a second instance fails startup with a clear error, and graceful shutdown retains the lease until the final brain save completes. One Bolt instance can still process up to eight channels concurrently while preserving order within each channel. Accepted message events are written to a Redis inbox before HTTP acknowledgement. Workers process bounded per-channel batches, coalesce brain snapshots, retain transient failures with backoff, and replay pending work after restart. Directory-only `user_change` events are handled outside the command inbox and are rebuilt from Slack at startup.
+Run **one active bot deployment** against a brain. When switching over from the previous bot, stop it before starting this one; the previous runtime does not participate in the new lease. After cutover, a renewable Redis worker lease prevents two Bolt instances from processing the same brain: a second instance fails startup with a clear error, and graceful shutdown retains the lease until the final brain save completes. One Bolt instance can still process up to eight channels concurrently while preserving order within each channel. Accepted message events are written to a Redis inbox before HTTP acknowledgement. Workers process bounded per-channel batches, coalesce brain snapshots, retain transient failures with backoff, and replay pending work after restart. Directory-only `user_change` events are handled outside the command inbox and are rebuilt from Slack at startup.
 
 After 12 failed processing attempts, an event is removed from the live queue and placed in the bounded `<storage-key>:dead-letter` Redis hash (oldest entries beyond 1,000 are discarded), with ordering timestamps in `<storage-key>:dead-letter-order`. Permanent Slack failures such as `missing_scope`, `is_archived`, `account_inactive`, and `invalid_auth` are logged and dropped immediately. Alert on these errors and inspect the dead-letter data when repairing configuration; replay is an explicit operator decision.
 
@@ -133,7 +131,7 @@ Existing holder data using the old `unknown` group is migrated to `kx`; previous
 
 ## Persistent environment commands
 
-The former `hubot-env` commands are implemented locally and keep the existing `_private["hubot-env"]` brain data:
+The environment commands keep their data in the brain under `_private["bot-env"]`:
 
 - `bot env current [--prefix=PREFIX]`
 - `bot env file`
@@ -142,9 +140,9 @@ The former `hubot-env` commands are implemented locally and keep the existing `_
 
 All `env` commands, `show users`, `show storage`, `fake event`, and `die` require a human Slack user ID in the operator-configured, comma-separated `BOT_ADMIN_IDS`. With no IDs configured they are disabled. Chat-editable roles do not grant this access. `die` requests graceful shutdown; the deployment's restart policy still applies.
 
-Set `HUBOT_ENV_BASE_PATH` to a dedicated directory containing only files administrators may load. `env load` rejects paths and symlinks outside it. Administrator IDs, the base directory, and Node startup settings cannot be changed through persisted environment commands; change those in deployment configuration and restart.
+Set `BOT_ENV_BASE_PATH` to a dedicated directory containing only files administrators may load. `env load` rejects paths and symlinks outside it. Administrator IDs, the base directory, and Node startup settings cannot be changed through persisted environment commands; change those in deployment configuration and restart.
 
-Credential-like keys (including keys, URLs, passwords, and auth values) are redacted from environment/storage output. `show users` omits emails, and fresh Slack profiles do not collect emails. Existing brain data is retained. Add project-specific sensitive key fragments to `HUBOT_ENV_HIDDEN_WORDS` for environment output. Authorized diagnostic output still goes to the invoking channel: use it only where the remaining data may be shared.
+Credential-like keys (including keys, URLs, passwords, and auth values) are redacted from environment/storage output. `show users` omits emails, and fresh Slack profiles do not collect emails. Existing brain data is retained. Add project-specific sensitive key fragments to `BOT_ENV_HIDDEN_WORDS` for environment output. Authorized diagnostic output still goes to the invoking channel: use it only where the remaining data may be shared.
 
 ## Verification
 

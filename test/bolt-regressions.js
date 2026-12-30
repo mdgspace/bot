@@ -231,9 +231,9 @@ test("HTTP helper follows redirects, limits loops and times out hung responses",
 test("configuration requires HTTP credentials, retains port/name, and needs no app token", () => {
   assert.throws(() => boltConfiguration({}, "test"), /SLACK_BOT_TOKEN/);
   assert.throws(() => boltConfiguration({ SLACK_BOT_TOKEN: "test" }, "test"), /SLACK_SIGNING_SECRET/);
-  const env = { SLACK_BOT_TOKEN: "test", SLACK_SIGNING_SECRET: "secret", HUBOT_NAME: "old-name" };
+  const env = { SLACK_BOT_TOKEN: "test", SLACK_SIGNING_SECRET: "secret", BOT_NAME: "nyx" };
   assert.equal(boltConfiguration(env, "test").port, 8080);
-  assert.equal(boltConfiguration(env, "test").name, "old-name");
+  assert.equal(boltConfiguration(env, "test").name, "nyx");
   for (const port of ["0", "-1", "65536", "abc", "1.5"]) assert.throws(() => boltConfiguration({ ...env, PORT: port }, "test"), /PORT/);
 });
 
@@ -251,7 +251,7 @@ test("SLACK_APP_TOKEN enables Socket Mode without a signing secret", async () =>
 });
 
 test("Redis URL paths remain key prefixes in database zero with legacy env precedence", () => {
-  assert.deepEqual(redisConfiguration({}), { url: "redis://localhost:6379/0", storageKey: "hubot:storage" });
+  assert.deepEqual(redisConfiguration({}), { url: "redis://localhost:6379/0", storageKey: "bot:storage" });
   const options = redisConfiguration({ REDIS_URL: "redis://fallback/other", REDISTOGO_URL: "redis://placeholder:password@cache:6379/4" });
   assert.equal(options.storageKey, "4:storage");
   assert.equal(new URL(options.url).pathname, "/0");
@@ -277,13 +277,13 @@ test("Redis inbox polling reads only the requested bounded window", async () => 
     async zRange(...args) { range = args; return []; },
     async hmGet() { assert.fail("empty ranges need no hash read"); },
   };
-  const storage = new RedisStorage(client, "hubot:storage");
+  const storage = new RedisStorage(client, "bot:storage");
   assert.deepEqual(await storage.pendingEvents(64), []);
-  assert.deepEqual(range, ["hubot:storage:inbox-order", 0, 63]);
+  assert.deepEqual(range, ["bot:storage:inbox-order", 0, 63]);
 });
 
 test("Redis writes the original key and claims duplicates atomically with a 24-hour expiry", async () => {
-  const commands = [], values = new Map([["hubot:storage", JSON.stringify(savedBrain())]]);
+  const commands = [], values = new Map([["bot:storage", JSON.stringify(savedBrain())]]);
   const client = {
     isOpen: false, isReady: true,
     destroy() { this.isOpen = false; },
@@ -296,17 +296,17 @@ test("Redis writes the original key and claims duplicates atomically with a 24-h
     },
     async close() { this.isOpen = false; },
   };
-  const storage = new RedisStorage(client, "hubot:storage");
+  const storage = new RedisStorage(client, "bot:storage");
   await storage.connect();
   assert.deepEqual(JSON.parse(await storage.read()), savedBrain());
   await storage.write("updated");
-  assert.equal(values.get("hubot:storage"), "updated");
+  assert.equal(values.get("bot:storage"), "updated");
   const claims = await Promise.all([storage.claim("T1", "C1", "123"), storage.claim("T1", "C1", "123")]);
   assert.deepEqual(claims, [true, false]);
   assert.equal(await storage.claim("T1", "C2", "123"), true);
   assert.equal(await storage.claim("T2", "C1", "123"), true);
   assert.deepEqual(commands.find(command => command[3]?.NX)[3], { NX: true, EX: 86400 });
-  assert.equal(values.get("hubot:storage"), "updated");
+  assert.equal(values.get("bot:storage"), "updated");
   await storage.close(); assert.equal(client.isOpen, false);
 });
 
@@ -1098,19 +1098,19 @@ test("transient Redis inbox failures return 500 and the Slack retry succeeds", a
 });
 
 test("existing HTTP routes and authenticated JSON webhook run on the Bolt receiver", async t => {
-  const previous = process.env.HUBOT_ENV_AUTH_TOKEN; process.env.HUBOT_ENV_AUTH_TOKEN = "offline-webhook";
-  t.after(() => { if (previous === undefined) delete process.env.HUBOT_ENV_AUTH_TOKEN; else process.env.HUBOT_ENV_AUTH_TOKEN = previous; });
+  const previous = process.env.BOT_ENV_AUTH_TOKEN; process.env.BOT_ENV_AUTH_TOKEN = "offline-webhook";
+  t.after(() => { if (previous === undefined) delete process.env.BOT_ENV_AUTH_TOKEN; else process.env.BOT_ENV_AUTH_TOKEN = previous; });
   const service = setup({ register(bot) {
     require("../scripts/httpd")(bot);
     bot.router.post("/form", (req, res) => res.end(JSON.stringify(req.body)));
   } });
   t.after(() => service.stop()); const server = await service.start({ port: 0, host: "127.0.0.1" });
-  assert.equal((await request(server, "/hubot/ping", {})).text, "PONG");
-  assert.equal((await request(server, "/hubot/version", "", {}, "GET")).text, "test");
+  assert.equal((await request(server, "/bot/ping", {})).text, "PONG");
+  assert.equal((await request(server, "/bot/version", "", {}, "GET")).text, "test");
   const payload = { queryResult: { parameters: { name: "", any: "hello" } } };
-  assert.equal((await request(server, "/hubot/slack", payload)).status, 401);
+  assert.equal((await request(server, "/bot/slack", payload)).status, 401);
   assert.equal(service.api.posts.length, 0);
-  const response = await request(server, "/hubot/slack", payload, { authorization: "offline-webhook" });
+  const response = await request(server, "/bot/slack", payload, { authorization: "offline-webhook" });
   assert.equal(response.status, 200); assert.equal(JSON.parse(response.text).fulfillmentText, "Announcement sent");
   await service.bot.flush(); assert.equal(service.api.posts[0].text, "Announcement : 'hello'");
   const form = await request(server, "/form", "name=alice&nested[value]=yes", { "content-type": "application/x-www-form-urlencoded" });
@@ -1278,7 +1278,7 @@ test("startup cannot hang indefinitely waiting for Redis", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let destroyed = false;
   const client = { isOpen: true, isReady: false, connect: () => new Promise(() => {}), destroy() { destroyed = true; } };
-  const storage = new RedisStorage(client, "hubot:storage");
+  const storage = new RedisStorage(client, "bot:storage");
   const connecting = storage.connect();
   const rejected = assert.rejects(connecting, /timed out/);
   t.mock.timers.tick(30000); await rejected;

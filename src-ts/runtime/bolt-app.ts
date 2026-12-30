@@ -30,8 +30,8 @@ export function boltConfiguration(env: NodeJS.ProcessEnv, version: string): Bolt
     token: env.SLACK_BOT_TOKEN,
     signingSecret: env.SLACK_SIGNING_SECRET || undefined,
     appToken,
-    name: env.BOT_NAME || env.HUBOT_NAME || "bot",
-    alias: env.BOT_ALIAS || env.HUBOT_ALIAS || undefined,
+    name: env.BOT_NAME || "bot",
+    alias: env.BOT_ALIAS || undefined,
     version,
     port,
   };

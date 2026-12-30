@@ -17,11 +17,6 @@ function getAmbiguousUserText(users: User[]): string {
 }
 
 export = (robot: Robot): void => {
-  if (process.env.HUBOT_AUTH_ADMIN) {
-    robot.logger.warning('The HUBOT_AUTH_ADMIN environment variable is set not going to load roles script, you should delete it');
-    return;
-  }
-
   robot.respond(/who is @?([\w .\-]+)\?*$/i, (msg) => {
     let joiner = ', ';
     const name = msg.match[1].trim();

@@ -155,7 +155,7 @@ test("lab status auto-closes once daily at 2 AM Kolkata time in #bottesting", as
 test("persisted environment is restored without logging secret values", t => {
   preserveEnvironment(t, ["CUTOVER_BOOT_VALUE", "SLACK_BOT_TOKEN"]);
   const brain = new Brain();
-  brain.restore(JSON.stringify({ users: {}, _private: { "hubot-env": { env: {
+  brain.restore(JSON.stringify({ users: {}, _private: { "bot-env": { env: {
     CUTOVER_BOOT_VALUE: "loaded-before-scripts",
     SLACK_BOT_TOKEN: "never-log-this",
     INVALID_VALUE: 12,
@@ -173,12 +173,12 @@ test("persisted environment is restored without logging secret values", t => {
 
 test("environment current always redacts credential-like variables", async t => {
   preserveEnvironment(t, ["BOT_ADMIN_IDS"]); process.env.BOT_ADMIN_IDS = "U1";
-  const keys = ["CUTOVER_VISIBLE", "CUTOVER_PASSWORD", "SLACK_BOT_TOKEN", "HUBOT_ENV_HIDDEN_WORDS"];
+  const keys = ["CUTOVER_VISIBLE", "CUTOVER_PASSWORD", "SLACK_BOT_TOKEN", "BOT_ENV_HIDDEN_WORDS"];
   preserveEnvironment(t, keys);
   process.env.CUTOVER_VISIBLE = "shown";
   process.env.CUTOVER_PASSWORD = "hidden-password";
   process.env.SLACK_BOT_TOKEN = "hidden-slack-token";
-  process.env.HUBOT_ENV_HIDDEN_WORDS = "VISIBLE";
+  process.env.BOT_ENV_HIDDEN_WORDS = "VISIBLE";
   const brain = new Brain(); brain.restore(null);
   const { bot, sent } = botFixture(brain);
   registerEnvironmentCommands(bot);
@@ -194,7 +194,7 @@ test("environment current always redacts credential-like variables", async t => 
 
 test("environment file load and flush retain the existing brain format", async t => {
   preserveEnvironment(t, ["BOT_ADMIN_IDS"]); process.env.BOT_ADMIN_IDS = "U1";
-  const keys = ["HUBOT_ENV_BASE_PATH", "CUTOVER_VALUE", "CUTOVER_UNCHANGED", "SLACK_SIGNING_SECRET"];
+  const keys = ["BOT_ENV_BASE_PATH", "CUTOVER_VALUE", "CUTOVER_UNCHANGED", "SLACK_SIGNING_SECRET"];
   preserveEnvironment(t, keys);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "bot-env-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
@@ -205,7 +205,7 @@ test("environment file load and flush retain the existing brain format", async t
     "# COMMENTED=value",
     "INVALID_LINE",
   ].join("\n"));
-  process.env.HUBOT_ENV_BASE_PATH = temporary;
+  process.env.BOT_ENV_BASE_PATH = temporary;
   process.env.CUTOVER_UNCHANGED = "same";
   delete process.env.CUTOVER_VALUE;
   const brain = new Brain(); brain.restore(null);
@@ -221,7 +221,7 @@ test("environment file load and flush retain the existing brain format", async t
   assert.equal(process.env.CUTOVER_VALUE, "new-value");
   assert.equal(process.env.CUTOVER_UNCHANGED, "same");
   assert.equal(process.env.SLACK_SIGNING_SECRET, "never-display");
-  assert.deepEqual(brain.get("hubot-env"), { env: {
+  assert.deepEqual(brain.get("bot-env"), { env: {
     CUTOVER_VALUE: "new-value",
     SLACK_SIGNING_SECRET: "never-display",
   } });
@@ -232,16 +232,16 @@ test("environment file load and flush retain the existing brain format", async t
   await command(bot, "bot env flush all");
   assert.equal(process.env.CUTOVER_VALUE, undefined);
   assert.equal(process.env.SLACK_SIGNING_SECRET, undefined);
-  assert.equal(brain.get("hubot-env"), null);
+  assert.equal(brain.get("bot-env"), null);
   // Variables not loaded by the command are left untouched.
   assert.equal(process.env.CUTOVER_UNCHANGED, "same");
 });
 
-test("new bot naming variables take precedence while legacy names remain compatible", () => {
+test("BOT_NAME and BOT_ALIAS configure the bot's name", () => {
   const required = { SLACK_BOT_TOKEN: "test", SLACK_SIGNING_SECRET: "secret" };
-  assert.equal(boltConfiguration({ ...required, BOT_NAME: "new", HUBOT_NAME: "old" }, "1").name, "new");
-  assert.equal(boltConfiguration({ ...required, HUBOT_NAME: "old" }, "1").name, "old");
-  assert.equal(boltConfiguration({ ...required, BOT_ALIAS: "new", HUBOT_ALIAS: "old" }, "1").alias, "new");
+  assert.equal(boltConfiguration(required, "1").name, "bot");
+  assert.equal(boltConfiguration({ ...required, BOT_NAME: "nyx" }, "1").name, "nyx");
+  assert.equal(boltConfiguration({ ...required, BOT_ALIAS: "n" }, "1").alias, "n");
 });
 
 test("production entrypoint import is offline and exports only explicit startup", () => {
@@ -268,7 +268,7 @@ test("sensitive commands fail closed without configured admins and reject chat r
     assert.equal(sent.length, 8);
     assert(sent.every(item => item.messages[0].includes("restricted")));
     assert.equal(stopped, false);
-    assert.equal(bot.brain.get("hubot-env"), null);
+    assert.equal(bot.brain.get("bot-env"), null);
   }
 });
 
@@ -285,13 +285,13 @@ test("only a configured admin can emit a fake event", async t => {
 });
 
 test("admin diagnostics redact URL/key credentials and user emails without modifying memory", async t => {
-  const sensitive = ["REDIS_URL", "REDISTOGO_URL", "HUBOT_GOOGLE_CSE_KEY", "MIRROR_SCRIPT_URL", "INFO_SPREADSHEET_URL"];
+  const sensitive = ["REDIS_URL", "REDISTOGO_URL", "BOT_GOOGLE_CSE_KEY", "MIRROR_SCRIPT_URL", "INFO_SPREADSHEET_URL"];
   preserveEnvironment(t, ["BOT_ADMIN_IDS", ...sensitive]);
   process.env.BOT_ADMIN_IDS = "U1";
   sensitive.forEach(key => { process.env[key] = "never-display-this"; });
   const { bot, sent } = botFixture();
   bot.brain.userForId("U1", { name: "alice", email_address: "private@example.invalid", slack: { profile: { email: "raw@example.invalid" } } });
-  bot.brain.set("hubot-env", { env: { SOME_SETTING: "stored-secret" } });
+  bot.brain.set("bot-env", { env: { SOME_SETTING: "stored-secret" } });
   bot.brain.set("REDIS_URL", "redis://password@redis");
   const before = JSON.stringify(bot.brain.data);
   registerEnvironmentCommands(bot);
@@ -309,36 +309,36 @@ test("admin diagnostics redact URL/key credentials and user emails without modif
 });
 
 test("environment loads reject traversal and absolute paths outside the configured directory", async t => {
-  preserveEnvironment(t, ["BOT_ADMIN_IDS", "HUBOT_ENV_BASE_PATH", "TRAVERSAL_TEST"]);
+  preserveEnvironment(t, ["BOT_ADMIN_IDS", "BOT_ENV_BASE_PATH", "TRAVERSAL_TEST"]);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "bot-env-boundary-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const base = path.join(temporary, "allowed"); fs.mkdirSync(base);
   fs.writeFileSync(path.join(temporary, "outside.env"), "TRAVERSAL_TEST=secret-file-content");
-  fs.writeFileSync(path.join(base, "safe.env"), "BOT_ADMIN_IDS=UATTACKER\nHUBOT_ENV_BASE_PATH=/\nTRAVERSAL_TEST=allowed");
-  process.env.BOT_ADMIN_IDS = "U1"; process.env.HUBOT_ENV_BASE_PATH = base;
+  fs.writeFileSync(path.join(base, "safe.env"), "BOT_ADMIN_IDS=UATTACKER\nBOT_ENV_BASE_PATH=/\nTRAVERSAL_TEST=allowed");
+  process.env.BOT_ADMIN_IDS = "U1"; process.env.BOT_ENV_BASE_PATH = base;
   delete process.env.TRAVERSAL_TEST;
   const { bot, sent } = botFixture(); registerEnvironmentCommands(bot);
   for (const filename of ["../outside.env", path.join(temporary, "outside.env")])
     await command(bot, `bot env load --filename=${filename}`);
   assert.equal(process.env.TRAVERSAL_TEST, undefined);
-  assert.equal(bot.brain.get("hubot-env"), null);
+  assert.equal(bot.brain.get("bot-env"), null);
   assert(sent.every(item => item.messages[0].startsWith("Error:")));
   await command(bot, "bot env load --filename=safe.env");
   assert.equal(process.env.TRAVERSAL_TEST, "allowed");
   assert.equal(process.env.BOT_ADMIN_IDS, "U1");
-  assert.equal(process.env.HUBOT_ENV_BASE_PATH, base);
-  assert.deepEqual(bot.brain.get("hubot-env"), { env: { TRAVERSAL_TEST: "allowed" } });
+  assert.equal(process.env.BOT_ENV_BASE_PATH, base);
+  assert.deepEqual(bot.brain.get("bot-env"), { env: { TRAVERSAL_TEST: "allowed" } });
 });
 
 test("environment loads resolve directory links before enforcing their boundary", async t => {
-  preserveEnvironment(t, ["BOT_ADMIN_IDS", "HUBOT_ENV_BASE_PATH"]);
+  preserveEnvironment(t, ["BOT_ADMIN_IDS", "BOT_ENV_BASE_PATH"]);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "bot-env-link-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const base = path.join(temporary, "allowed"), outside = path.join(temporary, "outside");
   fs.mkdirSync(base); fs.mkdirSync(outside);
   fs.writeFileSync(path.join(outside, "secret.env"), "SECRET=never-display");
   fs.symlinkSync(outside, path.join(base, "link"), process.platform === "win32" ? "junction" : "dir");
-  process.env.BOT_ADMIN_IDS = "U1"; process.env.HUBOT_ENV_BASE_PATH = base;
+  process.env.BOT_ADMIN_IDS = "U1"; process.env.BOT_ENV_BASE_PATH = base;
   const { bot, sent } = botFixture(); registerEnvironmentCommands(bot);
   await command(bot, "bot env load --filename=link/secret.env --dry-run");
   assert.equal(sent.length, 1);
@@ -346,13 +346,13 @@ test("environment loads resolve directory links before enforcing their boundary"
 });
 
 test("persisted settings cannot restore a different administrator policy", t => {
-  preserveEnvironment(t, ["BOT_ADMIN_IDS", "HUBOT_ENV_BASE_PATH", "NODE_OPTIONS", "NODE_PATH"]);
-  process.env.BOT_ADMIN_IDS = "U1"; process.env.HUBOT_ENV_BASE_PATH = "trusted";
+  preserveEnvironment(t, ["BOT_ADMIN_IDS", "BOT_ENV_BASE_PATH", "NODE_OPTIONS", "NODE_PATH"]);
+  process.env.BOT_ADMIN_IDS = "U1"; process.env.BOT_ENV_BASE_PATH = "trusted";
   const brain = new Brain();
-  brain.set("hubot-env", { env: { BOT_ADMIN_IDS: "UATTACKER", HUBOT_ENV_BASE_PATH: "/", NODE_OPTIONS: "--inspect", NODE_PATH: "untrusted" } });
+  brain.set("bot-env", { env: { BOT_ADMIN_IDS: "UATTACKER", BOT_ENV_BASE_PATH: "/", NODE_OPTIONS: "--inspect", NODE_PATH: "untrusted" } });
   assert.equal(restorePersistedEnvironment(brain, logger), 0);
   assert.equal(process.env.BOT_ADMIN_IDS, "U1");
-  assert.equal(process.env.HUBOT_ENV_BASE_PATH, "trusted");
+  assert.equal(process.env.BOT_ENV_BASE_PATH, "trusted");
 });
 
 test("update db caps concurrency and refuses overlapping runs", async () => {

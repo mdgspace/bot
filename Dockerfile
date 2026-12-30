@@ -25,7 +25,7 @@ ENV NODE_ENV=production \
     TZ=Asia/Kolkata \
     FB_WAIT_MINUTES=1 \
     IDLE_TIME_DURATION_HOURS=4 \
-    HUBOT_YOUTUBE_HEAR=true \
+    BOT_YOUTUBE_HEAR=true \
     PORT=8080
 
 WORKDIR /home/bot

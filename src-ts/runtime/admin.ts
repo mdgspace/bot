@@ -12,5 +12,5 @@ export function adminGuard(env: NodeJS.ProcessEnv = process.env): (response: Res
 
 export function redactStorage(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value, (key, item) =>
-    /token|secret|pass|key|credential|url|auth|email|^slack$|^hubot-env$/i.test(key) ? "***" : item));
+    /token|secret|pass|key|credential|url|auth|email|^slack$|^bot-env$/i.test(key) ? "***" : item));
 }

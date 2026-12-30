@@ -25,7 +25,7 @@ export function redisConfiguration(env: NodeJS.ProcessEnv) {
   // normalizes dot segments, which would change an existing brain's key.
   const path = raw.trim().match(/^[^:]+:\/\/[^/?#]*([^#]*)/)?.[1] ?? "";
   // Strip only the leading slash; embedded slashes intentionally remain in the legacy key.
-  const prefix = path.replace("/", "") || "hubot";
+  const prefix = path.replace("/", "") || "bot";
   url.pathname = "/0";
   url.search = "";
   url.hash = "";
