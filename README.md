@@ -19,6 +19,7 @@ Configure these bot-token scopes:
 - `channels:history`
 - `channels:read`
 - `chat:write`
+- `groups:history`
 - `groups:read`
 - `im:write` (opening DMs for scripts that explicitly send to a user)
 - `users:read`
@@ -33,15 +34,17 @@ Subscribe to these bot events:
 
 - `app_mention`
 - `message.channels`
+- `message.groups`
 - `user_change`
 
-Install the app to the workspace and copy its bot token and signing secret. Then invite the new bot to every public channel where it must receive events or post messages, including `#general` and any scheduled-message destinations:
+Install the app to the workspace and copy its bot token and signing secret. Then invite the new bot to every public channel (and any private one) where it must receive events or post messages, including `#general` and any scheduled-message destinations:
 
 ```text
 /invite @<new-app-bot-name>
 ```
 
-Installing an app does not automatically join its bot to channels. With the documented `message.channels` event and `chat:write` scope, channel membership is required for the bot's normal event and posting flow. Events arrive over HTTP at `/slack/events` by default. To use Socket Mode instead (no public endpoint needed), enable Socket Mode in the Slack app settings, create an app-level token with the `connections:write` scope, and set `SLACK_APP_TOKEN=xapp-...`; `SLACK_SIGNING_SECRET` is then optional. In Socket Mode, Slack events are acknowledged before they are written to the Redis inbox, so an event whose inbox write fails is not retried.
+Installing an app does not automatically join its bot to channels. With the documented `message.channels` and `message.groups` events and `chat:write` scope, channel membership is required for the bot's normal event and posting flow. 
+Events arrive over HTTP at `/slack/events` by default. To use Socket Mode instead (no public endpoint needed), enable Socket Mode in the Slack app settings, create an app-level token with the `connections:write` scope, and set `SLACK_APP_TOKEN=xapp-...`; `SLACK_SIGNING_SECRET` is then optional. In Socket Mode, Slack events are acknowledged before they are written to the Redis inbox, so an event whose inbox write fails is not retried.
 
 ## Configuration
 
@@ -114,7 +117,7 @@ After 12 failed processing attempts, an event is removed from the live queue and
 
 A crash between a script's external side effect and inbox completion can repeat that side effect: inbox processing is at-least-once, not exactly-once. Script callbacks and outbound sends are not transactional with inbox completion. Redis durability depends on its persistence configuration. Monitor inbox backlog and error logs for persistent credential/scope failures.
 
-As in the old middleware, incoming DM/private-channel commands are disabled. Thread replies retain the old adapter's thread context. Text on `file_share` messages now reaches listeners; edited/deleted/hidden messages remain excluded. Outbound text is split into 4,000-character chunks, with ordering per destination; send failures are logged. Legacy external command endpoints are unchanged: the HTTP helper follows redirects and fails after 15 seconds, but unavailable third-party services still require an operator-selected replacement.
+As in the old middleware, incoming DM and group DM commands are disabled. Commands work in private channels the bot is invited to, but `seen` and word/message stats do not record private-channel activity, because they answer in any channel. Thread replies retain the old adapter's thread context. Text on `file_share` messages now reaches listeners; edited/deleted/hidden messages remain excluded. Outbound text is split into 4,000-character chunks, with ordering per destination; send failures are logged. Legacy external command endpoints are unchanged: the HTTP helper follows redirects and fails after 15 seconds, but unavailable third-party services still require an operator-selected replacement.
 
 `natural` remains pinned to the baseline installed version to preserve tokenizer imports. `node-cron` uses v4, which supports the existing named-weekday schedules. The obsolete quote HTML parsers have been replaced without changing the quote command format.
 

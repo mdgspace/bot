@@ -24,6 +24,11 @@ function isPm(msg: Response): boolean {
   return msg.message.channel?.is_im ?? !!msg.message.user.pm;
 }
 
+// `seen` answers in any channel, so never record private-channel activity.
+function isPrivate(msg: Response): boolean {
+  return !!msg.message.channel?.is_private;
+}
+
 function ircname(msg: Response): string {
   return msg.message.user.name;
 }
@@ -86,7 +91,7 @@ export = (robot: Robot): void => {
 
   // Keep track of last msg heard
   robot.hear(/.*/, (msg) => {
-    if (!isPm(msg)) {
+    if (!isPm(msg) && !isPrivate(msg)) {
       seen.add(clean(ircname(msg)), ircchan(msg) || "", msg.message.text || "");
     }
   });
