@@ -2,9 +2,9 @@
 //   Simple toss and roll a dice script
 //
 // Commands:
-//   hubot toss
-//   hubot roll dice
-//   hubot roll n dices
+//   bot toss
+//   bot roll dice
+//   bot roll n dices
 
 import type { Robot } from "./runtime/types";
 

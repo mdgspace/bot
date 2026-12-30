@@ -1,9 +1,9 @@
 // Description:
-//   A hubot script that tracks when/where users were last seen.
+//   A bot script that tracks when/where users were last seen.
 //
 // Commands:
-//   hubot seen <user> - show when and where user was last seen
-//   hubot seen in last 24h - list users seen in last 24 hours
+//   bot seen <user> - show when and where user was last seen
+//   bot seen in last 24h - list users seen in last 24 hours
 //
 // Configuration:
 //   HUBOT_SEEN_TIMEAGO - If set to `false` (defaults to `true`), last seen times will be absolute dates instead of relative

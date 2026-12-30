@@ -3,9 +3,9 @@
 //   during the execution of some commands.
 //
 // Commands:
-//   hubot skip word
-//   hubot unskip word
-//   hubot show skipped
+//   bot skip word
+//   bot unskip word
+//   bot show skipped
 
 import type { Robot } from "./runtime/types";
 

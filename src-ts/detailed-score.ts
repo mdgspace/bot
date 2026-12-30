@@ -1,6 +1,6 @@
 // Description:
 //   Enlists all people who have given ++ or -- to a particular person
-
+//
 // Commands:
 //   bot detailed score name or bot detailed score @name
 //   bot detailed score name -b  (for bar graph)

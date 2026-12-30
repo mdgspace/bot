@@ -5,7 +5,7 @@
 //   INFO_SPREADSHEET_URL
 //
 // Commands:
-//   hubot birthday <user>
+//   bot birthday <user>
 
 import type { Robot } from "./runtime/types";
 

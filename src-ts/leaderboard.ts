@@ -3,7 +3,7 @@
 //
 // Commands:
 //   @name++ or @name-- : Adds/subtracts 1 point to/from a mentioned user's score
-//   hubot score name or hubot score @name : Shows a user's score by exact or unique partial name
+//   bot score name or bot score @name : Shows a user's score by exact or unique partial name
 
 import type { Robot, Response, User } from "./runtime/types";
 import { scoreNameForQuery } from "./runtime/score-user";

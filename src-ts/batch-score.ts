@@ -5,9 +5,9 @@
 //   INFO_SPREADSHEET_URL
 //
 // Commands:
-//   hubot score fxx -> for tabular representation
-//   hubot score fxx -b -> for bar graph
-//   hubot score fxx -p -> for pie graph
+//   bot score fxx -> for tabular representation
+//   bot score fxx -b -> for bar graph
+//   bot score fxx -p -> for pie graph
 
 import type { Robot } from "./runtime/types";
 import { scoreForMember } from "./runtime/score-user";

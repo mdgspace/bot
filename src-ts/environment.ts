@@ -2,13 +2,13 @@
 //   Manage selected environment variables in process.env and persistent memory.
 //
 // Commands:
-//   hubot env current - Displays all current environment variables
-//   hubot env current --prefix=[prefix] - Displays matching environment variables
-//   hubot env file - Lists files under HUBOT_ENV_BASE_PATH
-//   hubot env flush all --dry-run - Shows persisted variables without removing them
-//   hubot env flush all - Removes variables previously loaded through this command
-//   hubot env load --filename=[filename] --dry-run - Shows a file without applying it
-//   hubot env load --filename=[filename] - Loads a file into the environment and memory
+//   bot env current - Displays all current environment variables
+//   bot env current --prefix=[prefix] - Displays matching environment variables
+//   bot env file - Lists files under HUBOT_ENV_BASE_PATH
+//   bot env flush all --dry-run - Shows persisted variables without removing them
+//   bot env flush all - Removes variables previously loaded through this command
+//   bot env load --filename=[filename] --dry-run - Shows a file without applying it
+//   bot env load --filename=[filename] - Loads a file into the environment and memory
 
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { resolve, relative, isAbsolute, sep } from "node:path";

@@ -8,7 +8,7 @@
 //   FB_APP_ACCESS_TOKEN
 //
 // Commands:
-//   hubot fb feed <page-id>
+//   bot fb feed <page-id>
 
 import type { Robot } from "./runtime/types";
 

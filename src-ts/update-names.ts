@@ -2,7 +2,7 @@
 //   Script for updating names database
 //
 // Commands:
-//   hubot update db
+//   bot update db
 
 import type { Response, Robot } from "./runtime/types";
 
