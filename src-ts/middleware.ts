@@ -2,7 +2,6 @@
 //   None
 //
 // Configuration:
-//   https://github.com/github/hubot/blob/master/docs/scripting.md#middleware
 
 import type { Robot, Message } from "./runtime/types";
 

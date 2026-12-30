@@ -73,7 +73,7 @@ test("help filters are treated as text, not executable regexes", () => {
   let handler;
   require("../scripts/help")({
     alias: undefined,
-    helpCommands: () => ["hubot ping"],
+    helpCommands: () => ["bot ping"],
     name: "bot",
     respond: (regex, callback) => {
       handler = callback;
@@ -114,10 +114,10 @@ test("seen preserves case-sensitive channel identifiers", () => {
 });
 
 test("Google Images handles a null network response", () => {
-  const previousId = process.env.HUBOT_GOOGLE_CSE_ID;
-  const previousKey = process.env.HUBOT_GOOGLE_CSE_KEY;
-  process.env.HUBOT_GOOGLE_CSE_ID = "test-cse";
-  process.env.HUBOT_GOOGLE_CSE_KEY = "test-key";
+  const previousId = process.env.BOT_GOOGLE_CSE_ID;
+  const previousKey = process.env.BOT_GOOGLE_CSE_KEY;
+  process.env.BOT_GOOGLE_CSE_ID = "test-cse";
+  process.env.BOT_GOOGLE_CSE_KEY = "test-key";
 
   let handler;
   require("../scripts/google-images")({
@@ -145,18 +145,18 @@ test("Google Images handles a null network response", () => {
     send: (message) => sent.push(message),
   });
 
-  if (previousId === undefined) delete process.env.HUBOT_GOOGLE_CSE_ID;
-  else process.env.HUBOT_GOOGLE_CSE_ID = previousId;
-  if (previousKey === undefined) delete process.env.HUBOT_GOOGLE_CSE_KEY;
-  else process.env.HUBOT_GOOGLE_CSE_KEY = previousKey;
+  if (previousId === undefined) delete process.env.BOT_GOOGLE_CSE_ID;
+  else process.env.BOT_GOOGLE_CSE_ID = previousId;
+  if (previousKey === undefined) delete process.env.BOT_GOOGLE_CSE_KEY;
+  else process.env.BOT_GOOGLE_CSE_KEY = previousKey;
   assert.strictEqual(sent.length, 1);
   assert.ok(/Encountered an error/.test(sent[0]));
 });
 
 test("translation detects the source language and reports API quota failures", () => {
-  const previousKey = process.env.HUBOT_GOOGLE_TRANSLATE_API_KEY;
+  const previousKey = process.env.BOT_GOOGLE_TRANSLATE_API_KEY;
   const modulePath = require.resolve("../scripts/translate");
-  process.env.HUBOT_GOOGLE_TRANSLATE_API_KEY = "offline-translation-key";
+  process.env.BOT_GOOGLE_TRANSLATE_API_KEY = "offline-translation-key";
   delete require.cache[modulePath];
   try {
     let handler;
@@ -190,15 +190,15 @@ test("translation detects the source language and reports API quota failures", (
       { error: { message: "Invalid Value" } });
     assert.deepStrictEqual(invalid.sent, ["Google Translate request failed (HTTP 400)."]);
   } finally {
-    if (previousKey === undefined) delete process.env.HUBOT_GOOGLE_TRANSLATE_API_KEY;
-    else process.env.HUBOT_GOOGLE_TRANSLATE_API_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.BOT_GOOGLE_TRANSLATE_API_KEY;
+    else process.env.BOT_GOOGLE_TRANSLATE_API_KEY = previousKey;
     delete require.cache[modulePath];
   }
 });
 
 test("announcement webhook completes its HTTP response", () => {
-  const previousToken = process.env.HUBOT_ENV_AUTH_TOKEN;
-  process.env.HUBOT_ENV_AUTH_TOKEN = "test-token";
+  const previousToken = process.env.BOT_ENV_AUTH_TOKEN;
+  process.env.BOT_ENV_AUTH_TOKEN = "test-token";
 
   let slackHandler;
   const sent = [];
@@ -209,7 +209,7 @@ test("announcement webhook completes its HTTP response", () => {
     router: {
       get() {},
       post: (path, callback) => {
-        if (path === "/hubot/slack") slackHandler = callback;
+        if (path === "/bot/slack") slackHandler = callback;
       },
     },
     send: (...args) => sent.push(args),
@@ -234,8 +234,8 @@ test("announcement webhook completes its HTTP response", () => {
     response,
   );
 
-  if (previousToken === undefined) delete process.env.HUBOT_ENV_AUTH_TOKEN;
-  else process.env.HUBOT_ENV_AUTH_TOKEN = previousToken;
+  if (previousToken === undefined) delete process.env.BOT_ENV_AUTH_TOKEN;
+  else process.env.BOT_ENV_AUTH_TOKEN = previousToken;
   assert.strictEqual(response.statusCode, 200);
   assert.ok(/Announcement sent/.test(response.body));
   assert.strictEqual(sent.length, 1);

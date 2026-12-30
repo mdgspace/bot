@@ -2,12 +2,12 @@
 //   A way to interact with the Google Images API.
 //
 // Configuration
-//   HUBOT_GOOGLE_CSE_KEY - Your Google developer API key
-//   HUBOT_GOOGLE_CSE_ID - The ID of your Custom Search Engine
-//   HUBOT_MUSTACHIFY_URL - Optional. Allow you to use your own mustachify instance.
-//   HUBOT_GOOGLE_IMAGES_HEAR - Optional. If set, bot will respond to any line that begins with "image me" or "animate me" without needing to address the bot directly
-//   HUBOT_GOOGLE_SAFE_SEARCH - Optional. Search safety level.
-//   HUBOT_GOOGLE_IMAGES_FALLBACK - The URL to use when API fails. `{q}` will be replaced with the query string.
+//   BOT_GOOGLE_CSE_KEY - Your Google developer API key
+//   BOT_GOOGLE_CSE_ID - The ID of your Custom Search Engine
+//   BOT_MUSTACHIFY_URL - Optional. Allow you to use your own mustachify instance.
+//   BOT_GOOGLE_IMAGES_HEAR - Optional. If set, bot will respond to any line that begins with "image me" or "animate me" without needing to address the bot directly
+//   BOT_GOOGLE_SAFE_SEARCH - Optional. Search safety level.
+//   BOT_GOOGLE_IMAGES_FALLBACK - The URL to use when API fails. `{q}` will be replaced with the query string.
 //
 // Commands:
 //   bot image me <query> - The Original. Queries Google Images for <query> and returns a random top result.
@@ -45,7 +45,7 @@ function deprecatedImage(
 ): void {
   // Show a fallback image
   let imgUrl =
-    process.env.HUBOT_GOOGLE_IMAGES_FALLBACK ||
+    process.env.BOT_GOOGLE_IMAGES_FALLBACK ||
     "http://i.imgur.com/CzFTOkI.png";
   imgUrl = imgUrl.replace(/\{q\}/, encodeURIComponent(query));
   cb(ensureResult(imgUrl, animated));
@@ -94,21 +94,21 @@ function imageMe(
     facesFlag = undefined;
   }
 
-  const googleCseId = process.env.HUBOT_GOOGLE_CSE_ID;
+  const googleCseId = process.env.BOT_GOOGLE_CSE_ID;
   if (googleCseId) {
     // Using Google Custom Search API
-    const googleApiKey = process.env.HUBOT_GOOGLE_CSE_KEY;
+    const googleApiKey = process.env.BOT_GOOGLE_CSE_KEY;
     if (!googleApiKey) {
       msg.robot.logger.error(
-        "Missing environment variable HUBOT_GOOGLE_CSE_KEY",
+        "Missing environment variable BOT_GOOGLE_CSE_KEY",
       );
-      msg.send("Missing server environment variable HUBOT_GOOGLE_CSE_KEY.");
+      msg.send("Missing server environment variable BOT_GOOGLE_CSE_KEY.");
       return;
     }
     const q: { [key: string]: string } = {
       q: query,
       searchType: "image",
-      safe: process.env.HUBOT_GOOGLE_SAFE_SEARCH || "high",
+      safe: process.env.BOT_GOOGLE_SAFE_SEARCH || "high",
       fields: "items(link)",
       cx: googleCseId,
       key: googleApiKey,
@@ -162,7 +162,7 @@ function imageMe(
   } else {
     msg.send(
       "Google Image Search API is no longer available. " +
-        "Please [setup up Custom Search Engine API](https://github.com/hubot-scripts/hubot-google-images#cse-setup-details).",
+        "Please [setup up Custom Search Engine API](https://developers.google.com/custom-search/v1/overview).",
     );
     deprecatedImage(msg, query, animatedFlag, facesFlag, callback);
   }
@@ -182,7 +182,7 @@ export = (robot: Robot): void => {
   });
 
   // pro feature, not added to docs since you can't conditionally document commands
-  if (process.env.HUBOT_GOOGLE_IMAGES_HEAR) {
+  if (process.env.BOT_GOOGLE_IMAGES_HEAR) {
     robot.hear(/^(image|img) me (.+)/i, (msg) => {
       imageMe(msg, msg.match[2], (url) => {
         msg.send(url);
@@ -197,14 +197,14 @@ export = (robot: Robot): void => {
   }
 
   robot.respond(/(?:mo?u)?sta(?:s|c)h(?:e|ify)?(?: me)? (.+)/i, (msg) => {
-    if (!process.env.HUBOT_MUSTACHIFY_URL) {
+    if (!process.env.BOT_MUSTACHIFY_URL) {
       msg.send(
         "Sorry, the Mustachify server is not configured.",
         "http://i.imgur.com/BXbGJ1N.png",
       );
       return;
     }
-    const mustacheBaseUrl = process.env.HUBOT_MUSTACHIFY_URL.replace(/\/$/, "");
+    const mustacheBaseUrl = process.env.BOT_MUSTACHIFY_URL.replace(/\/$/, "");
     const mustachify = `${mustacheBaseUrl}/rand?src=`;
     const imagery = msg.match[1];
 

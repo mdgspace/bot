@@ -7,7 +7,7 @@
 
 import type { Robot } from "./runtime/types";
 
-const API_KEY = process.env.HUBOT_GOOGLE_TRANSLATE_API_KEY;
+const API_KEY = process.env.BOT_GOOGLE_TRANSLATE_API_KEY;
 
 const languages: { [code: string]: string } = {
   af: "Afrikaans",
@@ -101,7 +101,7 @@ export = (robot: Robot): void => {
   robot.respond(pattern, (msg) => {
     if (!API_KEY) {
       msg.send(
-        "Please set the HUBOT_GOOGLE_TRANSLATE_API_KEY environment variable.",
+        "Please set the BOT_GOOGLE_TRANSLATE_API_KEY environment variable.",
       );
       return;
     }

@@ -6,14 +6,14 @@
 //   bot seen in last 24h - list users seen in last 24 hours
 //
 // Configuration:
-//   HUBOT_SEEN_TIMEAGO - If set to `false` (defaults to `true`), last seen times will be absolute dates instead of relative
+//   BOT_SEEN_TIMEAGO - If set to `false` (defaults to `true`), last seen times will be absolute dates instead of relative
 
 import type { Robot, Response } from "./runtime/types";
 
 import timeago from "node-time-ago";
 
 const config = {
-  use_timeago: process.env.HUBOT_SEEN_TIMEAGO !== "false",
+  use_timeago: process.env.BOT_SEEN_TIMEAGO !== "false",
 };
 
 function clean(thing: string | undefined | false): string {

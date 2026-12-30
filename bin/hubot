@@ -1,5 +1,0 @@
-#!/bin/sh
-
-# Backward-compatible path for existing deployments. This invokes the Bolt
-# launcher and does not load the Hubot runtime.
-exec "$(dirname "$0")/bot" "$@"

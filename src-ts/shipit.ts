@@ -2,7 +2,7 @@
 //   Rodent Motivation
 //
 // Configuration:
-//   HUBOT_SHIP_EXTRA_SQUIRRELS
+//   BOT_SHIP_EXTRA_SQUIRRELS
 //
 // Commands:
 //   ship it - Display a motivation squirrel
@@ -26,7 +26,7 @@ const squirrels = [
 ];
 
 export = (robot: Robot): void => {
-  const regex = process.env.HUBOT_SHIP_EXTRA_SQUIRRELS
+  const regex = process.env.BOT_SHIP_EXTRA_SQUIRRELS
     ? /ship(ping|z|s|ped)?\s*it/i
     : /ship\s*it/i;
   robot.hear(regex, (msg) => msg.send(msg.random(squirrels)));

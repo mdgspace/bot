@@ -11,11 +11,11 @@
 //   None
 //
 // URLS:
-//   /hubot/version
-//   /hubot/ping
-//   /hubot/time
-//   /hubot/info
-//   /hubot/ip
+//   /bot/version
+//   /bot/ping
+//   /bot/time
+//   /bot/info
+//   /bot/ip
 
 import type { Robot } from "./runtime/types";
 
@@ -59,19 +59,19 @@ function parse(json: string, query: string): string[][] {
 }
 
 export = (robot: Robot): void => {
-  robot.router.get("/hubot/version", (req, res) => {
+  robot.router.get("/bot/version", (req, res) => {
     res.end(robot.version);
   });
 
-  robot.router.post("/hubot/ping", (req, res) => {
+  robot.router.post("/bot/ping", (req, res) => {
     res.end("PONG");
   });
 
-  robot.router.get("/hubot/time", (req, res) => {
+  robot.router.get("/bot/time", (req, res) => {
     res.end(`Server time is: ${new Date()}`);
   });
 
-  robot.router.get("/hubot/info", (req, res) => {
+  robot.router.get("/bot/info", (req, res) => {
     const child = spawn("/bin/sh", [
       "-c",
       "echo I\\'m $LOGNAME@$(hostname):$(pwd) \\($(git rev-parse HEAD)\\)",
@@ -106,7 +106,7 @@ export = (robot: Robot): void => {
     });
   });
 
-  robot.router.get("/hubot/ip", (req, res) => {
+  robot.router.get("/bot/ip", (req, res) => {
     robot.http("http://ifconfig.me/ip").get()((err, r, body) => {
       if (err || !r || body == null) {
         res.statusCode = 502;
@@ -117,8 +117,8 @@ export = (robot: Robot): void => {
     });
   });
 
-  robot.router.post("/hubot/slack", (request, response) => {
-    const check = process.env.HUBOT_ENV_AUTH_TOKEN;
+  robot.router.post("/bot/slack", (request, response) => {
+    const check = process.env.BOT_ENV_AUTH_TOKEN;
 
     /* SECURITY FIX: the original compared with plain `===`, so when the
        token env var was unset AND no Authorization header was sent,
@@ -286,7 +286,7 @@ export = (robot: Robot): void => {
         });
       }
     } else {
-      robot.logger.warning("httpd: unauthorized /hubot/slack request");
+      robot.logger.warning("httpd: unauthorized /bot/slack request");
       response.writeHead(401);
       response.end();
     }

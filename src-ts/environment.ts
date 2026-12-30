@@ -4,7 +4,7 @@
 // Commands:
 //   bot env current - Displays all current environment variables
 //   bot env current --prefix=[prefix] - Displays matching environment variables
-//   bot env file - Lists files under HUBOT_ENV_BASE_PATH
+//   bot env file - Lists files under BOT_ENV_BASE_PATH
 //   bot env flush all --dry-run - Shows persisted variables without removing them
 //   bot env flush all - Removes variables previously loaded through this command
 //   bot env load --filename=[filename] --dry-run - Shows a file without applying it
@@ -16,7 +16,7 @@ import { inspect } from "node:util";
 import type { Brain, Logger, Robot } from "./runtime/types";
 import { adminGuard } from "./runtime/admin";
 
-const BRAIN_KEY = "hubot-env";
+const BRAIN_KEY = "bot-env";
 const ALWAYS_HIDDEN = new Set([
   "SLACK_BOT_TOKEN",
   "SLACK_SIGNING_SECRET",
@@ -33,7 +33,7 @@ const SENSITIVE_KEY_PARTS = [
   "key", "url", "auth", "pass",
 ];
 
-const PROTECTED_KEYS = new Set(["BOT_ADMIN_IDS", "HUBOT_ENV_BASE_PATH", "NODE_OPTIONS", "NODE_PATH"]);
+const PROTECTED_KEYS = new Set(["BOT_ADMIN_IDS", "BOT_ENV_BASE_PATH", "NODE_OPTIONS", "NODE_PATH"]);
 
 interface PersistedEnvironment {
   env: Record<string, string>;
@@ -48,7 +48,7 @@ function storedEnvironment(brain: Brain): PersistedEnvironment | null {
 }
 
 function hiddenWords(): string[] {
-  return (process.env.HUBOT_ENV_HIDDEN_WORDS ?? "")
+  return (process.env.BOT_ENV_HIDDEN_WORDS ?? "")
     .split(",")
     .map((word) => word.trim().toLowerCase())
     .filter(Boolean);
@@ -63,7 +63,7 @@ function displayValue(key: string, value: string): string {
     : value;
 }
 
-/** Restore the exact hubot-env brain shape before importing command modules. */
+/** Restore the exact bot-env brain shape before importing command modules. */
 export function restorePersistedEnvironment(brain: Brain, logger: Logger): number {
   const stored = storedEnvironment(brain);
   if (!stored) return 0;
@@ -108,7 +108,7 @@ function filePreview(contents: string): string {
 
 export function registerEnvironmentCommands(robot: Robot): void {
   const allowed = adminGuard();
-  const basePath = process.env.HUBOT_ENV_BASE_PATH;
+  const basePath = process.env.BOT_ENV_BASE_PATH;
   robot.respond(/env current($| --prefix=)(.*)$/i, (msg) => {
     if (!allowed(msg)) return;
     const prefix = msg.match[2].trim().toLowerCase();
@@ -164,7 +164,7 @@ export function registerEnvironmentCommands(robot: Robot): void {
       if (!local || isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`) || !statSync(filePath).isFile())
         throw new Error("Path outside environment directory");
     } catch {
-      msg.send("Error: Environment file must be a regular file inside HUBOT_ENV_BASE_PATH.");
+      msg.send("Error: Environment file must be a regular file inside BOT_ENV_BASE_PATH.");
       return;
     }
     msg.send(`Loading env --filename=${filename}, --dry-run=${dryRun}...`);
