@@ -1,11 +1,11 @@
 // Description:
-//   Utility commands surrounding Hubot uptime.
+//   Utility commands surrounding bot uptime.
 //
 // Commands:
-//   hubot ping - Reply with pong
-//   hubot echo <text> - Reply back with <text>
-//   hubot time - Reply with current time
-//   hubot die - End hubot process
+//   bot ping - Reply with pong
+//   bot echo <text> - Reply back with <text>
+//   bot time - Reply with current time
+//   bot die - End bot process
 
 import type { Robot } from "./runtime/types";
 import { adminGuard } from "./runtime/admin";

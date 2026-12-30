@@ -8,8 +8,8 @@
 //   None
 //
 // Commands:
-//   hubot pug me - Receive a pug
-//   hubot pug bomb N - get N pugs
+//   bot pug me - Receive a pug
+//   bot pug bomb N - get N pugs
 
 import type { Robot } from "./runtime/types";
 

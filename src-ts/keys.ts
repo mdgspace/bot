@@ -3,22 +3,22 @@
 //   Numbered keys are k0 through k9; unnumbered keys use the kx group.
 //
 // Commands:
-//   hubot who has keys - list current numbered-key holders and all kx holders
-//   hubot who has k1 - list the current holder of k1 (also works for k0 through k9 and kx)
-//   hubot i have k1 - set yourself as current holder of a numbered key
-//   hubot <name> has k1 - set the current holder of a numbered key
-//   hubot i have kx - add yourself to the unnumbered-key group
-//   hubot <name> has kx - add someone to the unnumbered-key group
-//   hubot <name> has keys - add someone to the unnumbered-key group
-//   hubot i don't have k1 - remove yourself from one numbered key (also "i no longer have k1", "i never had k1")
-//   hubot <name> doesn't have k1 - remove another holder from a numbered key (also "doesn't has", "don't have", "no longer has", "never has", "hasn't got")
-//   hubot <name> doesn't have kx - remove another holder from the unnumbered-key group (also accepts "keys" or "unknown keys")
-//   hubot i don't have kx - remove yourself from the unnumbered-key group
-//   hubot i don't have keys - remove yourself from every key
-//   hubot drop k1 - forget every recorded holder of a key (also accepts "nobody has k1")
-//   hubot i gave k1 to <name> - transfer one numbered key
-//   hubot i gave kx to <name> - transfer the unnumbered-key group
-//   hubot i gave keys to <name> - transfer all your recorded keys
+//   bot who has keys - list current numbered-key holders and all kx holders
+//   bot who has k1 - list the current holder of k1 (also works for k0 through k9 and kx)
+//   bot i have k1 - set yourself as current holder of a numbered key
+//   bot <name> has k1 - set the current holder of a numbered key
+//   bot i have kx - add yourself to the unnumbered-key group
+//   bot <name> has kx - add someone to the unnumbered-key group
+//   bot <name> has keys - add someone to the unnumbered-key group
+//   bot i don't have k1 - remove yourself from one numbered key (also "i no longer have k1", "i never had k1")
+//   bot <name> doesn't have k1 - remove another holder from a numbered key (also "doesn't has", "don't have", "no longer has", "never has", "hasn't got")
+//   bot <name> doesn't have kx - remove another holder from the unnumbered-key group (also accepts "keys" or "unknown keys")
+//   bot i don't have kx - remove yourself from the unnumbered-key group
+//   bot i don't have keys - remove yourself from every key
+//   bot drop k1 - forget every recorded holder of a key (also accepts "nobody has k1")
+//   bot i gave k1 to <name> - transfer one numbered key
+//   bot i gave kx to <name> - transfer the unnumbered-key group
+//   bot i gave keys to <name> - transfer all your recorded keys
 
 import type { Response, Robot, User } from "./runtime/types";
 

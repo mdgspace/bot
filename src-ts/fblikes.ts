@@ -8,7 +8,7 @@
 //   FB_APP_ACCESS_TOKEN
 //
 // Commands:
-//   hubot fb likes
+//   bot fb likes
 
 import type { Robot } from "./runtime/types";
 

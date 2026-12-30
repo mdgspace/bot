@@ -1,12 +1,12 @@
 // Description:
-//   Generates help commands for Hubot.
+//   Generates help commands for bot.
 //
 // Commands:
-//   hubot help - Displays all of the help commands that Hubot knows about.
-//   hubot help <query> - Displays all help commands that match <query>.
+//   bot help - Displays all of the help commands that bot knows about.
+//   bot help <query> - Displays all help commands that match <query>.
 //
 // URLS:
-//   /hubot/help
+//   /bot/help
 //
 // Notes:
 //   These commands are grabbed from comment blocks at the top of each file.
@@ -72,7 +72,7 @@ export = (robot: Robot): void => {
 
     const prefix = robot.alias || robot.name;
     cmds = cmds.map((cmd) => {
-      const replaced = cmd.replace(/\bhubot\b/gi, robot.name);
+      const replaced = cmd.replace(/\bbot\b/gi, robot.name);
       return replaced.startsWith(robot.name)
         ? prefix + replaced.slice(robot.name.length)
         : replaced;
@@ -92,7 +92,7 @@ export = (robot: Robot): void => {
 
     let emit = `<p>${cmds.join("</p><p>")}</p>`;
 
-    emit = emit.replace(/\bhubot\b/gi, `<b>${robot.name}</b>`);
+    emit = emit.replace(/\bbot\b/gi, `<b>${robot.name}</b>`);
 
     res.setHeader("content-type", "text/html");
     res.end(helpContents(robot.name, emit));

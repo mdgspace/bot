@@ -1,9 +1,9 @@
 // Description:
-//   Allows Hubot to know many languages.
+//   Allows bot to know many languages.
 //
 // Commands:
-//   hubot translate me <phrase> - Searches for a translation for the <phrase> and then prints that bad boy out.
-//   hubot translate me from <source> into <target> <phrase> - Translates <phrase> from <source> into <target>. Both <source> and <target> are optional
+//   bot translate me <phrase> - Searches for a translation for the <phrase> and then prints that bad boy out.
+//   bot translate me from <source> into <target> <phrase> - Translates <phrase> from <source> into <target>. Both <source> and <target> are optional
 
 import type { Robot } from "./runtime/types";
 

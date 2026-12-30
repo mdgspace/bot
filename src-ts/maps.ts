@@ -2,7 +2,7 @@
 //   Interacts with the Google Maps API.
 //
 // Commands:
-//   hubot map me <query> - Returns a map view of the area returned by `query`.
+//   bot map me <query> - Returns a map view of the area returned by `query`.
 
 import type { Robot } from "./runtime/types";
 

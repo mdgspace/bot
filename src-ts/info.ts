@@ -6,7 +6,7 @@
 //   INFO_SPREADSHEET_URL
 //
 // Commands:
-//   hubot info <name> - Get information by partial spreadsheet name or Slack username, display, or real name
+//   bot info <name> - Get information by partial spreadsheet name or Slack username, display, or real name
 
 import type { Response, Robot, User } from "./runtime/types";
 

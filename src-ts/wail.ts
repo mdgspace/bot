@@ -8,7 +8,7 @@
 //   WAIL_PIC_URL
 //
 // Commands:
-//   hubot who all in lab
+//   bot who all in lab
 
 import type { Robot } from "./runtime/types";
 

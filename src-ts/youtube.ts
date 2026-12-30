@@ -7,7 +7,7 @@
 //     the top result from the YouTube search
 //   HUBOT_YOUTUBE_HEAR - Optional boolean flag to globally hear from channels
 // Commands:
-//   hubot youtube me <query> - Searches YouTube for the query and returns the video embed link.
+//   bot youtube me <query> - Searches YouTube for the query and returns the video embed link.
 
 import type { Robot, Response } from "./runtime/types";
 

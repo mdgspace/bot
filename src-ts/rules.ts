@@ -1,8 +1,8 @@
 // Description:
-//   Make sure that hubot knows the rules.
+//   Make sure that bot knows the rules.
 //
 // Commands:
-//   hubot the rules - Make sure hubot still knows the rules.
+//   bot the rules - Make sure bot still knows the rules.
 //
 // Notes:
 //   DON'T DELETE THIS SCRIPT! ALL ROBAWTS MUST KNOW THE RULES
