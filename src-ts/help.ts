@@ -72,7 +72,7 @@ export = (robot: Robot): void => {
 
     const prefix = robot.alias || robot.name;
     cmds = cmds.map((cmd) => {
-      const replaced = cmd.replace(/hubot/gi, robot.name);
+      const replaced = cmd.replace(/\bhubot\b/gi, robot.name);
       return replaced.startsWith(robot.name)
         ? prefix + replaced.slice(robot.name.length)
         : replaced;
@@ -92,7 +92,7 @@ export = (robot: Robot): void => {
 
     let emit = `<p>${cmds.join("</p><p>")}</p>`;
 
-    emit = emit.replace(/hubot/gi, `<b>${robot.name}</b>`);
+    emit = emit.replace(/\bhubot\b/gi, `<b>${robot.name}</b>`);
 
     res.setHeader("content-type", "text/html");
     res.end(helpContents(robot.name, emit));

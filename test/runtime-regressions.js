@@ -413,6 +413,19 @@ test("help reads command comments, skips None placeholders and returns a copy", 
   assert.equal(bot.helpCommands().length, 3);
 });
 
+test("help shows every command under the configured name and keeps env variable names", async () => {
+  const { bot, sent } = botFor({ name: "nyx" });
+  for (const script of ["help", "keys", "detailed-score", "most-spoken-words", "openclose", "environment"])
+    bot.addHelp(readFileSync(require.resolve(`../scripts/${script}`), "utf8"));
+  require("../scripts/help")(bot);
+  await bot.receive(message("nyx help"));
+  const lines = sent.at(-1).messages[0].split("\n");
+  assert(lines.some(line => line.startsWith("nyx detailed score")));
+  assert(lines.some(line => line.startsWith("nyx who has keys")));
+  assert.equal(lines.filter(line => /^(bot|hubot) /i.test(line)).length, 0);
+  assert(lines.some(line => line.includes("HUBOT_ENV_BASE_PATH")));
+});
+
 test("existing ping and echo scripts execute through the local dispatcher unchanged", async () => {
   const { bot, sent } = botFor();
   require("../scripts/ping")(bot);

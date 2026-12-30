@@ -1,9 +1,9 @@
 // Description:
 //   Enlists all people who have given ++ or -- to a particular person
-
+//
 // Commands:
-//   bot detailed score name or bot detailed score @name
-//   bot detailed score name -b  (for bar graph)
+//   hubot detailed score name or hubot detailed score @name
+//   hubot detailed score name -b  (for bar graph)
 
 import type { Robot } from "./runtime/types";
 import { scoreNameForQuery } from "./runtime/score-user";

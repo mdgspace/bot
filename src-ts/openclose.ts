@@ -2,8 +2,8 @@
 //   To tell bot if the lab is open or closed.
 //
 // Commands:
-//   bot is lab open/close
-//   bot lab is open/close
+//   hubot is lab open/close
+//   hubot lab is open/close
 
 import type { Robot } from "./runtime/types";
 import * as cron from "node-cron";

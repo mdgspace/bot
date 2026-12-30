@@ -11,8 +11,8 @@
 //   None
 //
 // Commands:
-//   bot show me words spoken by me
-//   bot stats
+//   hubot show me words spoken by me
+//   hubot stats
 //
 
 import type { Robot } from "./runtime/types";
